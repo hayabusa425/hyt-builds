@@ -1,0 +1,31 @@
+{
+  "glasgow": {
+    "title": "Glasgow",
+    "updated": "2026-12-26 22:34",
+    "commit": "bb5a911"
+  },
+  "glasgow-docs": {
+    "title": "Glasgow 開発資料",
+    "updated": "2026-12-26 22:57",
+    "commit": "5c16b6b"
+  },
+  "glasgow-content": {
+    "title": "ちびコロ 追加データ",
+    "updated": "2026-12-26 22:38",
+    "commit": "4c34153",
+    "bundles": [
+      "Android/be9e4d904692f945f3910b57349aeb09_monoscripts_141fba33d79f377e03fde2215af57456.bundle",
+      "Android/packs_assets_commonbanners_7f0e965dcb2fadef78fac466c2bae9a8.bundle",
+      "Android/packs_assets_samplehoshiyomi_a6ee67dacf2a1a94a7253ce8f83c08c1.bundle",
+      "Android/packs_assets_samplesamurai_86705a79b60f2b57bc840866db975c65.bundle",
+      "WebGL/be9e4d904692f945f3910b57349aeb09_monoscripts_141fba33d79f377e03fde2215af57456.bundle",
+      "WebGL/packs_assets_commonbanners_abe2ea5fb8de0b8f3a1a6236d874e2fe.bundle",
+      "WebGL/packs_assets_samplehoshiyomi_59f13aaad3912a1fadbe7fb059409def.bundle",
+      "WebGL/packs_assets_samplesamurai_69f81b4993310aeec2d356c41034b198.bundle",
+      "iOS/be9e4d904692f945f3910b57349aeb09_monoscripts_141fba33d79f377e03fde2215af57456.bundle",
+      "iOS/packs_assets_commonbanners_7f0e965dcb2fadef78fac466c2bae9a8.bundle",
+      "iOS/packs_assets_samplehoshiyomi_e7108d4b89c96c2ee7c481115c1fba4b.bundle",
+      "iOS/packs_assets_samplesamurai_a111f86ac10fddb9387a76c576e17728.bundle"
+    ]
+  }
+}

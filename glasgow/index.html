@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <!-- 表示名（仮決め、2026-12-25）。Unity の productName は変えない（端末のセーブの置き場所に関わる） -->
+    <title>ちびコロシアム</title>
+    <!-- viewport-fit=cover: 切り欠きや下の棒のところまで広げる。UI はゲームの側でよける（SafeAreaFitter） -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#17141a">
+    <!-- ホーム画面に追加したとき、ブラウザの枠なしの全画面で開く -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- ステータスバーは黒い帯にし、ゲームはその下から。帯の後ろまで広げる設定（black-translucent）だと、新しい iOS では画面の下が描かれない（WebKit の不具合 313800、336512） -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="ちびコロ">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="icons/favicon.png">
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #17141a; }
+      body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+      /* スマホは画面いっぱい。高さは、実際に見えている高さ（--height。下の fit で入れる）。
+         vh は使わない: iPhone のホーム画面から開くと、vh はステータスバーも含む端末全体の高さになり、はみ出したぶん下が切れる（はやと指摘、2026-12-25） */
+      #game { position: fixed; left: 0; top: 0; width: 100%; height: var(--height, 100%); overflow: hidden; }
+      /* PC は 9:16 の枠を真ん中に（低い窓では、入る高さまで縮める） */
+      .pc #game { width: auto; left: 50%; top: 50%; height: min(100vh, 960px); aspect-ratio: 9 / 16; transform: translate(-50%, -50%); }
+      #unity-canvas { display: block; width: 100%; height: 100%; background: #17141a; outline: none; }
+
+      #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(90% 55% at 50% 46%, #4b4048 0%, #2a242b 55%, #17141a 100%); transition: opacity .45s ease-out; }
+      #loading.done { opacity: 0; pointer-events: none; }
+      #stage { position: relative; width: min(62%, 300px); aspect-ratio: 1; }
+      /* ふちをぼかすため、切り抜いた形（before）を外側でぼかす（同じ要素だと、ぼかしたあとに切り抜かれて、ふちが立つ） */
+      #beam { position: absolute; left: 50%; bottom: 6%; width: 92%; height: 190%; transform: translateX(-50%); filter: blur(9px); }
+      #beam::before { content: ""; position: absolute; inset: 0; clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%);
+        background: linear-gradient(rgba(255,237,204,0), rgba(255,237,204,.3) 25%, rgba(255,237,204,.16) 65%, rgba(255,237,204,0)); }
+      #floor { position: absolute; left: 50%; bottom: 1%; width: 100%; height: 17%; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255,237,204,.5), rgba(255,237,204,0)); }
+      #hero { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 96%; animation: breathe .8s ease-in-out infinite alternate; }
+      @keyframes breathe { from { transform: scale(1.02, .965); } to { transform: scale(.985, 1.03); } }
+      #bar { width: min(46%, 220px); height: 6px; margin-top: 44px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; }
+      #fill { width: 100%; height: 100%; border-radius: 3px; background: rgba(255,255,255,.94); transform: translateX(-100%); transition: transform .35s ease-out; }
+      /* 回線が遅いと、バーが 1 秒に 2% ほどしか進まず、固まって見えたので、数字も出す（はやと指摘、2026-12-26） */
+      #status { margin-top: 18px; height: 4.6em; text-align: center; color: rgba(255,255,255,.86); font: 600 15px/1.5 -apple-system, "Hiragino Sans", sans-serif; font-variant-numeric: tabular-nums; }
+      #hint { font-weight: 400; font-size: 13px; color: rgba(255,255,255,.62); }
+      #reload { display: none; margin-top: 10px; padding: 10px 26px; border: 0; border-radius: 99px; background: #fff; color: #17141a; font: 600 15px -apple-system, "Hiragino Sans", sans-serif; }
+      #message { position: absolute; left: 24px; right: 24px; top: calc(24px + env(safe-area-inset-top)); padding: 16px 20px; border-radius: 16px; display: none;
+        background: rgba(28,28,32,.97); border: 1px solid rgba(255,255,255,.16); color: #fff; font: 15px/1.6 -apple-system, "Hiragino Sans", sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+<div id="moved" style="position:fixed;left:0;right:0;top:0;z-index:99;background:#ffe79a;color:#222;font:14px/1.5 -apple-system,sans-serif;padding:8px 40px 8px 12px">ゲームの場所が変わりました。このページの設定で引き継ぎコードを作り、<a href="https://glasgow-game.glasgow-server.workers.dev/" style="color:#1c5cab">新しいページ</a>で入れてください<button onclick="this.parentNode.remove()" style="position:absolute;right:8px;top:6px;border:0;background:none;font-size:18px">×</button></div>
+
+    <div id="game">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="loading">
+        <div id="stage"><div id="beam"></div><div id="floor"></div><img id="hero" src="icons/hero.webp" alt=""></div>
+        <div id="bar"><div id="fill"></div></div>
+        <div id="status"><div id="percent">0%</div><div id="hint"></div><button id="reload"></button></div>
+      </div>
+      <div id="message"></div>
+    </div>
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      const loading = document.querySelector("#loading");
+      const fill = document.querySelector("#fill");
+      const japanese = navigator.language.startsWith("ja");
+
+      // iPad は Mac と名乗るので、指で触れるかどうかも見る
+      const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (!mobile) document.body.classList.add("pc");
+
+      // 見えている高さに合わせる。開いた直後や、アプリを切り替えて戻ったときに、iPhone は少し遅れて正しい値になるので、ときどき見直す。
+      // 文字を打っている間（キーボードが出ている間）は変えない
+      let height = 0;
+      function fit() {
+        const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? "");
+        if (typing || window.innerHeight === height) return;
+        height = window.innerHeight;
+        document.documentElement.style.setProperty("--height", height + "px");
+        window.scrollTo(0, 0);
+      }
+      if (mobile) {
+        fit();
+        for (const name of ["resize", "orientationchange", "pageshow", "focusout"]) window.addEventListener(name, fit);
+        document.addEventListener("visibilitychange", fit);
+        setInterval(fit, 500);
+      }
+
+      function showMessage(text) {
+        const box = document.querySelector("#message");
+        box.textContent = text;
+        box.style.display = "block";
+      }
+
+      // 続けられない誤りだけを画面に出す。注意はコンソールへ
+      function showBanner(text, type) {
+        if (type === "error") showMessage(text);
+        else console.warn(text);
+      }
+
+      const config = {
+        arguments: [],
+        dataUrl: "Build/332b94e15f3836d1a6a3e34fda36125c.data.unityweb",
+        frameworkUrl: "Build/45213cdafadb42be1487688ad324934e.framework.js.unityweb",
+        codeUrl: "Build/9ed4744c12ca8236c0cf5c43e50f64cd.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "HYT",
+        productName: "Glasgow",
+        productVersion: "0.1.0",
+        showBanner: showBanner,
+      };
+
+      const failed = error => {
+        console.error(error);
+        showMessage((japanese ? "読み込めませんでした。ページを開き直してください。\n" : "Could not load the game. Please reload the page.\n") + error);
+      };
+
+      // 読み込みの進み。0.9 までがダウンロードで、そのあとは起動の準備（Unity の決まり）
+      const percent = document.querySelector("#percent"), hint = document.querySelector("#hint"), reload = document.querySelector("#reload");
+      const texts = japanese
+        ? { slow: "はじめてのときと、新しくなったときは\n少し時間がかかります", start: "もうすぐはじまります", stopped: "通信が止まっているようです", reload: "開き直す" }
+        : { slow: "The first launch and updates\ntake a little longer", start: "Almost ready", stopped: "The connection seems to have stopped", reload: "Reload" };
+      hint.style.whiteSpace = "pre-line";
+      reload.textContent = texts.reload;
+      reload.addEventListener("click", () => location.reload());
+      const opened = Date.now();
+      let current = 0, moved = opened;
+      function onProgress(progress) {
+        if (progress > current) moved = Date.now();
+        current = Math.max(current, progress);
+        fill.style.transform = `translateX(${100 * current - 100}%)`;
+        percent.textContent = `${Math.floor(100 * current)}%`;
+      }
+      const watch = setInterval(() => {
+        // 15 秒のあいだ少しも進まなければ、止まっているとみなす（起動の準備は、進みが出ないまま長くかかる端末があるので、見ない）
+        const stopped = current < 0.89 && Date.now() - moved > 15000;
+        hint.textContent = stopped ? texts.stopped : current >= 0.89 ? texts.start : Date.now() - opened > 4000 ? texts.slow : "";
+        reload.style.display = stopped ? "inline-block" : "none";
+      }, 500);
+
+      const script = document.createElement("script");
+      script.src = "Build/ba7c991ce206026ed8199d7d63496224.loader.js";
+      script.onerror = () => failed(script.src);
+      script.onload = () => {
+        createUnityInstance(canvas, config, onProgress)
+          .then(() => {
+            clearInterval(watch);
+            loading.classList.add("done");
+            setTimeout(() => loading.remove(), 600);
+          })
+          .catch(failed);
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

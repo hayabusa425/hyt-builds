@@ -1,0 +1,51 @@
+<linker>
+  <assembly fullname="Glasgow.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Glasgow.ArmorData" preserve="all" />
+    <type fullname="Glasgow.ArmorSetData" preserve="all" />
+    <type fullname="Glasgow.BarrierView" preserve="all" />
+    <type fullname="Glasgow.ContentPack" preserve="all" />
+    <type fullname="Glasgow.FallingStar" preserve="all" />
+    <type fullname="Glasgow.FxSweep" preserve="all" />
+    <type fullname="Glasgow.GachaData" preserve="all" />
+    <type fullname="Glasgow.ModularPart" preserve="all" />
+    <type fullname="Glasgow.Projectile" preserve="all" />
+    <type fullname="Glasgow.Spinner" preserve="all" />
+    <type fullname="Glasgow.WeaponData" preserve="all" />
+    <type fullname="Glasgow.WeaponTypeData" preserve="all" />
+    <type fullname="Glasgow.ActionData" preserve="nothing" serialized="true" />
+    <type fullname="Glasgow.ComboStep" preserve="nothing" serialized="true" />
+    <type fullname="Glasgow.EffectColors" preserve="nothing" serialized="true" />
+    <type fullname="Glasgow.FxSweep/Layer" preserve="nothing" serialized="true" />
+    <type fullname="Glasgow.FxSweep/PaintedParticles" preserve="nothing" serialized="true" />
+    <type fullname="Glasgow.StatBlock" preserve="nothing" serialized="true" />
+    <type fullname="Glasgow.FxSweep/PaintedTrail" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.Addressables, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.AddressableAssets.Addressables" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.BundledAssetProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.InstanceProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.SceneProvider" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.GameObject" preserve="all" />
+    <type fullname="UnityEngine.Material" preserve="all" />
+    <type fullname="UnityEngine.Mesh" preserve="all" />
+    <type fullname="UnityEngine.MeshFilter" preserve="all" />
+    <type fullname="UnityEngine.MeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Object" preserve="all" />
+    <type fullname="UnityEngine.Shader" preserve="all" />
+    <type fullname="UnityEngine.TextAsset" preserve="all" />
+    <type fullname="UnityEngine.Texture2D" preserve="all" />
+    <type fullname="UnityEngine.TrailRenderer" preserve="all" />
+    <type fullname="UnityEngine.Transform" preserve="all" />
+    <type fullname="UnityEngine.Color" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Vector3" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.ParticleSystemModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.ParticleSystem" preserve="all" />
+    <type fullname="UnityEngine.ParticleSystemRenderer" preserve="all" />
+  </assembly>
+</linker>
